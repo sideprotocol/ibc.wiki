@@ -147,7 +147,7 @@ func (Header) GetHeight() {
 
 Header implements `ClientMessage` interface.
 
-#### `Misbehaviour`
+#### Misbehaviour
  
 The `Misbehaviour` type is used for detecting misbehaviour and freezing the client - to prevent further packet flow - if applicable.
 Tendermint client `Misbehaviour` consists of two headers at the same height both of which the light client would have considered valid.
