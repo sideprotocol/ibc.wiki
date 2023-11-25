@@ -431,7 +431,23 @@ function verifyNonMembership(
 
 ### ZK Prover
 
+#### ZK Stark Prover
 
+##### Prove Validator Set 
+
+ - Public Input: `header.validatorsHash`
+
+##### Prove Signatures
+
+ - Public Input: `header.commitmentRoot`
+
+##### Prove Voting Power 
+
+ - Public Input: `header.trustedTotalVotingPower`
+
+#### ZK SNARK Prover
+
+#### Recursive Proof
 
 ### Properties & Invariants
 
