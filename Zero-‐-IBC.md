@@ -40,6 +40,8 @@ Functions & terms of Relayer are as defined in [ICS 18](https://github.com/cosmo
 
 ### Architecture
 
+![zkibc](https://github.com/sideprotocol/ibc/assets/2882920/8a6374c9-8281-4d5e-af04-59b796120e4a)
+
 ### CometBFT Client state
 
 The CometBFT client state tracks the current revision, hash of current validator set, total voting power, trusting period, unbonding period, latest height, latest timestamp (block time), and a possible frozen height.
