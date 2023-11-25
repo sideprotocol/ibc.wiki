@@ -20,6 +20,15 @@ This specification document outlines a solution that implements IBC using Zero K
 ### Motivation:
 Extend IBC to non-Tendermint consensus blockchains, such as Ethereum and BSC.
 
+### Challenges
+
+1. **High Gas Consumption:** Implementing a ZK client for EVM requires verifying blocks signed by validators on the source blockchain. Verifying ed25519 signatures from multiple validators can exceed the EVM gas limit. ZKP offers an ideal solution.
+
+2. **Proof Size:** Verification of IBC light clients involves complexities like signatures, Merkle trees, and voting power. Combining many proofs into one using recursive proof is necessary.
+
+3. **Proving Time:** ZK SNARKs often take a long time to produce a proof, especially for large-scale circuits like the ed25519 circuit (2^18). GPU acceleration significantly reduces proving time.
+
+4. **ZKP Efficiency:** Combining ZK STARKs and ZK SNARKs is an effective way to reduce circuit scale and enhance proving efficiency.
 ### Definitions
 
 Functions & terms of Solidity Client are as defined in [ICS 2](https://github.com/cosmos/ibc/tree/main/spec/core/ics-002-client-semantics).
@@ -44,6 +53,8 @@ Functions & terms of Relayer are as defined in [ICS 18](https://github.com/cosmo
 
 ### CometBFT Client state
 
+#### Client State
+
 The CometBFT client state tracks the current revision, hash of current validator set, total voting power, trusting period, unbonding period, latest height, latest timestamp (block time), and a possible frozen height.
 
 ```typescript
@@ -60,7 +71,7 @@ interface ClientState {
 }
 ```
 
-### Consensus state
+#### Consensus state
 
 The Tendermint client tracks the timestamp (block time), the hash of the next validator set, and commitment root for all previously verified consensus states (these can be pruned after the unbonding period has passed, but should not be pruned beforehand).
 
@@ -73,7 +84,7 @@ interface ConsensusState {
 }
 ```
 
-### Height
+#### Height
 
 The height of a Tendermint client consists of two `uint64`s: the revision number, and the height in the revision.
 
@@ -101,7 +112,7 @@ function compare(a: TendermintHeight, b: TendermintHeight): Ord {
 
 This is designed to allow the height to reset to `0` while the revision number increases by one in order to preserve timeouts through zero-height upgrades.
 
-### Headers
+#### Headers
 
 The Tendermint headers include the height, the timestamp, the commitment root, the hash of the validator set, the hash of the next validator set, and the signatures by the validators who committed the block. The header submitted to the on-chain client also includes the entire validator set, and a trusted height and validator set to update from. This reduces the amount of state maintained by the on-chain client and prevents race conditions on relayer updates.
 
@@ -136,7 +147,7 @@ func (Header) GetHeight() {
 
 Header implements `ClientMessage` interface.
 
-### `Misbehaviour`
+#### `Misbehaviour`
  
 The `Misbehaviour` type is used for detecting misbehaviour and freezing the client - to prevent further packet flow - if applicable.
 Tendermint client `Misbehaviour` consists of two headers at the same height both of which the light client would have considered valid.
@@ -151,7 +162,7 @@ interface Misbehaviour {
 
 Misbehaviour implements `ClientMessage` interface.
 
-### Client initialisation
+#### Client initialisation
 
 Tendermint client initialisation requires a (subjectively chosen) latest consensus state, including the full validator set.
 
@@ -178,7 +189,7 @@ function latestClientHeight(clientState: ClientState): Height {
 }
 ```
 
-### Validity predicate
+#### Validity predicate
 
 Tendermint client validity checking uses the bisection algorithm described in the [Tendermint spec](https://github.com/tendermint/spec/tree/master/spec/consensus/light-client). If the provided header is valid, the client state is updated & the newly verified commitment written to the store.
 
@@ -224,7 +235,7 @@ function verifyHeader(header: Header) {
 }
 ```
 
-### Misbehaviour predicate
+#### Misbehaviour predicate
 
 Function `checkForMisbehaviour` will check if an update contains evidence of Misbehaviour. If the ClientMessage is a header we check for implicit evidence of misbehaviour by checking if there already exists a conflicting consensus state in the store or if the header breaks time monotonicity.
 
@@ -276,7 +287,7 @@ function checkForMisbehaviour(clientMsg: clientMessage): boolean {
 }
 ```
 
-### Update state
+#### Update state
 
 Function `updateState` will perform a regular update for the Tendermint client. It will add a consensus state to the client store. If the header is higher than the lastest height on the `clientState`, then the `clientState` will be updated.
 
@@ -305,7 +316,7 @@ function updateState(clientMsg: clientMessage) {
 }
 ```
 
-### Update state on misbehaviour
+#### Update state on misbehaviour
 
 Function `updateStateOnMisbehaviour` will set the frozen height to a non-zero sentinel height to freeze the entire client.
 
@@ -317,7 +328,7 @@ function updateStateOnMisbehaviour(clientMsg: clientMessage) {
 }
 ```
 
-### Upgrades
+#### Upgrades
 
 The chain which this light client is tracking can elect to write a special pre-determined key in state to allow the light client to update its client state (e.g. with a new chain ID or revision) in preparation for an upgrade.
 
@@ -353,7 +364,7 @@ function upgradeClientState(
 }
 ```
 
-### State verification functions
+#### State verification functions
 
 Tendermint client state verification functions check a Merkle proof against a previously validated commitment root.
 
@@ -417,6 +428,10 @@ function verifyNonMembership(
   return nil
 }
 ```
+
+### ZK Prover
+
+
 
 ### Properties & Invariants
 
