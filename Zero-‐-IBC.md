@@ -437,6 +437,33 @@ function verifyNonMembership(
 
  - Public Input: `header.validatorsHash`
 
+```rust
+fn run_merkle_stark(validatorHash: BigUint) -> Proof {
+        const D: usize = 2;
+        type C = PoseidonGoldilocksConfig;
+        type F = <C as GenericConfig<D>>::F;
+        type S = MerkleTreeStark<F, D>;
+
+        let validators = fetchBlockValidatorSet();
+
+        let config = StarkConfig::standard_fast_config();
+        let num_rows = validators.length();
+        let public_inputs = [F::from_noncanonical_biguint(validatorHash)];
+        let stark = S::new(num_rows);
+        let trace = stark.generate_trace(validators, public_inputs[0]);
+        let proof = prove::<F, C, S, D>(
+            stark,
+            &config,
+            trace,
+            public_inputs,
+            &mut TimingTree::default(),
+        )?;
+
+        return proof;
+    }
+
+```
+
 ##### Prove Signatures
 
  - Public Input: `header.commitmentRoot`
