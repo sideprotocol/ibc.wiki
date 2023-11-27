@@ -433,7 +433,9 @@ function verifyNonMembership(
 
 #### ZK Stark Prover
 
-##### Prove Validator Set 
+##### Prove Validator Set
+
+prove that the all validators must be included in `header.validatorSetHash`
 
  - Public Input: `header.validatorsHash`
 
@@ -466,11 +468,69 @@ fn run_merkle_stark(validatorHash: BigUint) -> Proof {
 
 ##### Prove Signatures
 
+prove that the current block root(`header.commitmentRoot`) is signed by the corresponding validator set 
+
  - Public Input: `header.commitmentRoot`
+
+```rust
+fn run_signature_stark(commitment_root: BigUint) -> Proof {
+        const D: usize = 2;
+        type C = PoseidonGoldilocksConfig;
+        type F = <C as GenericConfig<D>>::F;
+        type S = Ed25519SignatureStark<F, D>;
+
+        let signatures = fetchBlockSignatures();
+
+        let config = StarkConfig::standard_fast_config();
+        let num_rows = signatures.length();
+        let public_inputs = [F::from_noncanonical_biguint(commitment_root)];
+        let stark = S::new(num_rows);
+        let trace = stark.generate_trace(signatures, public_inputs[0]);
+        let proof = prove::<F, C, S, D>(
+            stark,
+            &config,
+            trace,
+            public_inputs,
+            &mut TimingTree::default(),
+        )?;
+
+        return proof;
+    }
+
+```
 
 ##### Prove Voting Power 
 
- - Public Input: `header.trustedTotalVotingPower`
+prove that the sum of voting power of participated validators is greater than `header.trustedTotalVotingPower`
+
+ - Public Input: `header.trustedTotalVotingPower`,
+
+```rust
+fn run_signature_stark(trusted_voting_power: u64) -> Proof {
+        const D: usize = 2;
+        type C = PoseidonGoldilocksConfig;
+        type F = <C as GenericConfig<D>>::F;
+        type S = Ed25519SignatureStark<F, D>;
+
+        let validators = fetchBlockValidatorSet();
+
+        let config = StarkConfig::standard_fast_config();
+        let num_rows = validators.length();
+        let public_inputs = [F::from_noncanonical_biguint(trusted_voting_power * clientState.trustLevel)]; // the minimum voting power
+        let stark = S::new(num_rows);
+        let trace = stark.generate_trace(validators, public_inputs[0]);
+        let proof = prove::<F, C, S, D>(
+            stark,
+            &config,
+            trace,
+            public_inputs,
+            &mut TimingTree::default(),
+        )?;
+
+        return proof;
+    }
+
+```
 
 #### ZK SNARK Prover
 
