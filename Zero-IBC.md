@@ -574,9 +574,44 @@ fn recursive_proof<
 
 In essence, the Zero Relayer aligns with the functions and terms outlined in [ICS 18](https://github.com/cosmos/ibc/tree/main/spec/relayer/ics-018-relayer-algorithms). However, it introduces a coordinator responsible for generating a zero-knowledge proof and relaying it alongside the corresponding packet.
 
+ - The relay algorithms in Zero Relayer remain consistent with the official specifications.
 
+```ts
+function relay(C: Set<Chain>) {
+  for (const chain of C)
+    for (const counterparty of C)
+      if (counterparty !== chain) {
+        const datagrams = chain.pendingDatagrams(counterparty)
+        for (const localDatagram of datagrams[0])
+          chain.submitDatagram(localDatagram)
+        for (const counterpartyDatagram of datagrams[1])
+          counterparty.submitDatagram(counterpartyDatagram)
+      }
+}
+```
 
+```ts 
 
+function pendingDatagrams(chain: Chain, counterparty: Chain): List<Set<Datagram>> {
+
+   /// ... omit official code here
+
+   // Deal with packets
+   // First, scan logs for sent packets and relay all of them
+   sentPacketLogs = queryByTopic(height, "sendPacket")
+   for (const logEntry of sentPacketLogs) {
+      // relay packet with this sequence number
+      packetData = Packet{logEntry.sequence, logEntry.timeoutHeight, logEntry.timeoutTimestamp,
+                          localEnd.portIdentifier, localEnd.channelIdentifier,
+                          remoteEnd.portIdentifier, remoteEnd.channelIdentifier, logEntry.data}
+      counterpartyDatagrams.push(PacketRecv{
+        packet: packetData,
+        proof: coordinator.productProof(header),
+        proofHeight: height,
+      })
+    }
+}
+```
 
 
 ### Properties & Invariants
