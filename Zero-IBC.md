@@ -44,10 +44,13 @@ Functions & terms of Relayer are as defined in [ICS 18](https://github.com/cosmo
 
 ### Desired Properties
 
- - *Minimum Trust*: The process should not involve any trusted third parties.
- - *Low Gas Consumption*: Gas required to validate the proof should be reasonably low.
- - *No Permissions*: No specific authority is needed to run relayers or integrate.
- - *Time Efficient*: The time taken to produce a proof should be less than 30 seconds.
+ - **Minimum Trust**: The process should not involve any trusted third parties.
+ - **Low Gas Consumption**: Gas required to validate the proof should be reasonably low.
+ - **No Permissions**: No specific authority is needed to run relayers or integrate.
+ - **Time Efficiency**: The time taken to produce a proof should be less than 30 seconds.
+ - **Minimum Modification**: Any changes made should not compromise the security assumptions of the cometBFT consensus or alter the underlying 
+ consensus algorithms.
+ - **Massive Adoption**: Should be adaptable to most existing IBC light clients.
 
 ## Technical Specification
 
