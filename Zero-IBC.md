@@ -433,11 +433,9 @@ function verifyNonMembership(
 
 #### ZK Stark Prover
 
-##### Prove Validator Set
+ 1. Prove Validator Set
 
 prove that the all validators must be included in `header.validatorSetHash`
-
- - Public Input: `header.validatorsHash`
 
 ```rust
 fn run_merkle_stark(validatorHash: BigUint) -> Proof {
@@ -466,11 +464,9 @@ fn run_merkle_stark(validatorHash: BigUint) -> Proof {
 
 ```
 
-##### Prove Signatures
+ 2. Prove Signatures
 
 prove that the current block root(`header.commitmentRoot`) is signed by the corresponding validator set 
-
- - Public Input: `header.commitmentRoot`
 
 ```rust
 fn run_signature_stark(commitment_root: BigUint) -> Proof {
@@ -499,11 +495,9 @@ fn run_signature_stark(commitment_root: BigUint) -> Proof {
 
 ```
 
-##### Prove Voting Power 
+3. Prove Voting Power 
 
 prove that the sum of voting power of participated validators is greater than `header.trustedTotalVotingPower`
-
- - Public Input: `header.trustedTotalVotingPower`,
 
 ```rust
 fn run_signature_stark(trusted_voting_power: u64) -> Proof {
@@ -575,6 +569,14 @@ fn recursive_proof<
         data.verify(proof)
     }
 ```
+
+### Zero Relayer
+
+In essence, the Zero Relayer aligns with the functions and terms outlined in [ICS 18](https://github.com/cosmos/ibc/tree/main/spec/relayer/ics-018-relayer-algorithms). However, it introduces a coordinator responsible for generating a zero-knowledge proof and relaying it alongside the corresponding packet.
+
+
+
+
 
 
 ### Properties & Invariants
